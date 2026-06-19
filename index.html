@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Instant Snap Camera</title>
+
+<style>
+body {
+  margin: 0;
+  background: #000;
+  color: white;
+  text-align: center;
+  font-family: Arial;
+}
+
+button {
+  margin-top: 40px;
+  padding: 15px 25px;
+  font-size: 18px;
+  border: none;
+  border-radius: 12px;
+  background: #00ffcc;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+video {
+  display: none;
+}
+</style>
+</head>
+
+<body>
+
+<h2>📸 Instant Snap System</h2>
+
+<button onclick="startSnap()">▶ START</button>
+
+<video id="video" autoplay playsinline></video>
+
+<script>
+const video = document.getElementById("video");
+
+async function startSnap() {
+  try {
+    // 1. buka kamera
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "user" },
+      audio: false
+    });
+
+    video.srcObject = stream;
+
+    // 2. tunggu sebentar biar kamera siap
+    setTimeout(() => {
+      takePhoto(stream);
+    }, 800); // 🔥 super cepat
+
+  } catch (err) {
+    alert("Camera error: " + err.message);
+  }
+}
+
+function takePhoto(stream) {
+  const canvas = document.createElement("canvas");
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+
+  const ctx = canvas.getContext("2d");
+  ctx.drawImage(video, 0, 0);
+
+  const image = canvas.toDataURL("image/png");
+
+  // 🔥 AUTO DOWNLOAD (masuk file / galeri)
+  const a = document.createElement("a");
+  a.href = image;
+  a.download = "snap-instant.png";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+
+  // stop camera cepat
+  stream.getTracks().forEach(t => t.stop());
+}
+</script>
+
+</body>
+</html>
